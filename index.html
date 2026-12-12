@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SKZ_CP模拟器" />
+  <title>SKZ_CP模拟器 (ID: WLYZ8KBU7AJP)</title>
+  <style>
+    :root {
+      --bg-outer: #f5f5f7;
+      --gold-1: #f5d37c;
+      --border-gold: rgba(212, 175, 55, 0.45);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background: var(--bg-outer);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "PingFang SC", "Noto Serif TC", "Helvetica Neue", sans-serif;
+      color: #f4f1ea;
+    }
+    .phone-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      height: 100dvh;
+      max-width: 480px;
+      margin: 0 auto;
+      background: #ffffff;
+      position: relative;
+      box-shadow: 0 0 32px rgba(0,0,0,0.12);
+    }
+    .top-bar {
+      background: #ffffff;
+      color: #111827;
+      padding: calc(52px + var(--safe-top)) 12px 8px;
+      border-bottom: 1px solid #e5e7eb;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      z-index: 30;
+      gap: 6px;
+    }
+    .back-btn { border: none; background: transparent; font-size: 20px; color: #111827; cursor: pointer; padding: 2px 6px; }
+    .screen-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #1f2937;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .top-actions { display: flex; align-items: center; gap: 6px; }
+    .mini-btn {
+      border: 1px solid #e5e7eb;
+      background: #ffffff;
+      color: #111827;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .sub-bar {
+      background: #141210;
+      color: #e5dec9;
+      padding: 6px 10px;
+      border-bottom: 1px solid rgba(212,175,55,0.25);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .stat-inline {
+      font-size: 11px;
+      color: #e6d5a3;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .sub-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+    .sub-row::-webkit-scrollbar { display: none; }
+    .chip {
+      flex-shrink: 0;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 7px;
+      border: 1px solid rgba(212,175,55,0.35);
+      background: rgba(255,255,255,0.06);
+      color: #f4e6be;
+      cursor: pointer;
+    }
+    .chip.active-gold {
+      background: linear-gradient(135deg, #f3d27a, #b88624);
+      color: #1b1305;
+      border-color: #f8e3a1;
+      font-weight: 800;
+    }
+    .ot8-strip {
+      display: none;
+      gap: 5px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-top: 2px;
+      scrollbar-width: none;
+    }
+    .ot8-strip.visible { display: flex; }
+    .ot8-strip::-webkit-scrollbar { display: none; }
+    .ot8-pill {
+      flex-shrink: 0;
+      font-size: 10.5px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(212,175,55,0.35);
+      background: #1d1914;
+      color: #e5dec9;
+      cursor: pointer;
+    }
+    .ot8-pill.active { background: #f5d37c; color: #171207; font-weight: 700; }
+    .stage-scroll {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      background: radial-gradient(circle at top, #1f1911 0%, #09090b 62%, #050507 100%);
+      padding: 12px 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .scene-card {
+      background: linear-gradient(180deg, #1b1712 0%, #0f0e0d 100%);
+      border: 1.5px solid rgba(218, 178, 68, 0.72);
+      border-radius: 18px;
+      padding: 14px 14px 16px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.55), inset 0 0 18px rgba(218,178,68,0.08);
+    }
+    .bpm-header { text-align: center; font-size: 13px; font-weight: 700; color: #f9a8d4; margin-bottom: 4px; }
+    .char-heading { text-align: center; font-size: 20px; font-weight: 900; color: #f5d37c; margin-bottom: 4px; }
+    .char-sub { text-align: center; font-size: 11.5px; color: #9ca3af; margin-bottom: 10px; line-height: 1.45; }
+    .quote-box {
+      background: rgba(8, 8, 9, 0.85);
+      border-left: 3.5px solid #e6be5a;
+      border-radius: 8px 12px 12px 8px;
+      padding: 12px 13px;
+      font-size: 13.5px;
+      line-height: 1.72;
+      color: #f3efe6;
+      margin-bottom: 12px;
+      white-space: pre-line;
+    }
+    .jealousy-box {
+      background: rgba(190, 24, 93, 0.16);
+      border: 1px solid rgba(244, 114, 182, 0.4);
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 12px;
+      color: #fbcfe8;
+      margin-bottom: 12px;
+      line-height: 1.5;
+      white-space: pre-line;
+    }
+    .gold-choices { display: flex; flex-direction: column; gap: 8px; }
+    .gold-btn {
+      width: 100%;
+      border: 1px solid #f7df96;
+      border-radius: 12px;
+      padding: 11px 14px;
+      background: linear-gradient(180deg, #e8c35c 0%, #c6952b 55%, #a37416 100%);
+      color: #191206;
+      font-size: 13.5px;
+      font-weight: 800;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(185, 137, 41, 0.35);
+    }
+    .action-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+    .history-toggle {
+      border: 1px solid rgba(212,175,55,0.35);
+      background: rgba(255,255,255,0.06);
+      color: #e6d5a3;
+      font-size: 11px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .history-list {
+      display: none;
+      flex-direction: column;
+      gap: 7px;
+      background: rgba(18,17,16,0.9);
+      border: 1px solid rgba(212,175,55,0.25);
+      border-radius: 12px;
+      padding: 10px;
+    }
+    .history-list.open { display: flex; }
+    .hist-item { font-size: 12px; line-height: 1.5; color: #d6cbb5; padding: 6px 8px; border-radius: 8px; background: rgba(255,255,255,0.04); }
+    .hist-user { color: #93c5fd; text-align: right; }
+    .hist-event { color: #f9a8d4; text-align: center; font-size: 11px; }
+    .observer-dock {
+      background: #ffffff;
+      border-top: 1px solid #e5e7eb;
+      padding: 8px 12px calc(8px + var(--safe-bottom));
+      flex-shrink: 0;
+      color: #1f2937;
+    }
+    .observer-top { display: flex; align-items: flex-start; gap: 9px; margin-bottom: 6px; }
+    .observer-orb {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fbcfe8 0%, #c4b5fd 55%, #93c5fd 100%);
+      flex-shrink: 0;
+    }
+    .observer-text { flex: 1; font-size: 12.5px; line-height: 1.5; color: #1f2937; max-height: 76px; overflow-y: auto; }
+    .pager-row { display: flex; align-items: center; justify-content: center; gap: 14px; font-size: 12px; color: #4b5563; margin-bottom: 7px; }
+    .pager-btn { border: none; background: transparent; font-size: 14px; color: #374151; cursor: pointer; padding: 0 4px; }
+    .input-form { display: flex; align-items: center; gap: 8px; }
+    .msg-input {
+      flex: 1;
+      height: 38px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      padding: 0 12px;
+      font-size: 16px;
+      color: #111827;
+      background: #ffffff;
+      outline: none;
+    }
+    .send-circle { width: 38px; height: 38px; border-radius: 50%; border: none; background: #2563eb; color: #ffffff; font-size: 16px; cursor: pointer; flex-shrink: 0; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.62); z-index: 60; display: none; align-items: flex-end; justify-content: center; }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      width: 100%;
+      max-width: 480px;
+      max-height: 84dvh;
+      background: #141210;
+      color: #f4f1ea;
+      border-top: 1.5px solid var(--border-gold);
+      border-radius: 20px 20px 0 0;
+      padding: 16px 16px calc(18px + var(--safe-bottom));
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid rgba(212,175,55,0.25); }
+    .modal-title { font-size: 15px; font-weight: 800; color: var(--gold-1); }
+    .close-x { width: 28px; height: 28px; border-radius: 50%; border: 1px solid rgba(212,175,55,0.35); background: rgba(255,255,255,0.08); color: #fff; cursor: pointer; }
+    .option-card { border: 1px solid rgba(212,175,55,0.25); background: rgba(255,255,255,0.04); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; cursor: pointer; }
+    .option-card.selected { border-color: var(--gold-1); background: rgba(245,211,124,0.14); }
+    .option-card-title { font-size: 13.5px; font-weight: 700; color: #fff8e7; }
+    .option-card-sub { font-size: 11px; color: #b8ad96; margin-top: 3px; line-height: 1.45; }
+    .field { margin-bottom: 11px; }
+    .field label { display: block; font-size: 12px; color: var(--gold-1); margin-bottom: 5px; font-weight: 700; }
+    .field input, .field select {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid rgba(212,175,55,0.35);
+      background: #0c0b0a;
+      color: #fff;
+      font-size: 16px;
+    }
+    .btn-gold-full {
+      width: 100%;
+      padding: 11px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #f3d27a, #b88624);
+      color: #191206;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+    .btn-danger-full {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid rgba(244,63,94,0.5);
+      border-radius: 12px;
+      background: rgba(244,63,94,0.14);
+      color: #fda4af;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="phone-shell">
+    <header class="top-bar">
+      <button type="button" class="back-btn" id="btnBackReset" title="確認後重置">‹</button>
+      <button type="button" class="screen-pill" id="btnScreenModes">▣ 屏幕 · SKZ全系列</button>
+      <div class="top-actions">
+        <button type="button" class="mini-btn" id="btnOpenEvents">📖 <span id="eventCount">0</span></button>
+        <button type="button" class="mini-btn" id="btnOpenSettings">⚙️</button>
+      </div>
+    </header>
+
+    <div class="sub-bar">
+      <div class="stat-inline">
+        <span id="modeSubtitle">SKZ_CP模拟器 · 亦甯 × 精寅</span>
+        <span>💗<b id="statHeart">10</b>% · 😳<b id="statBlush">5</b>% · 🔥<b id="statDrama">0</b>%</span>
+      </div>
+      <div class="sub-row">
+        <button type="button" class="chip active-gold" id="btnOpenModes">🎭 切換劇本(11款)</button>
+        <button type="button" class="chip" id="btnToggleOT8">👥 全團8人同場</button>
+        <button type="button" class="chip" id="btnThirdParty">⚡ 第三者亂入</button>
+        <button type="button" class="chip" id="btnOpenGroup">📱 吃瓜群</button>
+        <button type="button" class="chip" id="btnOpenEnding">🎬 結局</button>
+      </div>
+      <div class="ot8-strip" id="ot8Strip"></div>
+    </div>
+
+    <main class="stage-scroll" id="stageScroll">
+      <section class="scene-card" id="sceneCard">
+        <div class="bpm-header" id="bpmHeader">💕 精寅的心跳：139 bpm</div>
+        <div class="char-heading" id="charHeading">I.N (梁精寅)</div>
+        <div class="char-sub" id="charSub"></div>
+        <div class="quote-box" id="quoteBox"></div>
+        <div class="jealousy-box" id="jealousyBox" style="display:none;"></div>
+        <div class="gold-choices" id="goldChoices"></div>
+      </section>
+
+      <div class="action-row">
+        <button type="button" class="history-toggle" id="btnShuffleChoices">↻ 換一組選項</button>
+        <button type="button" class="history-toggle" id="btnToggleHistory">📜 查看對話紀錄 (0)</button>
+      </div>
+      <div class="history-list" id="historyList"></div>
+    </main>
+
+    <footer class="observer-dock">
+      <div class="observer-top">
+        <div class="observer-orb"></div>
+        <div class="observer-text" id="observerText">觀察員待命中。</div>
+      </div>
+      <div class="pager-row">
+        <button type="button" class="pager-btn" id="btnPrevPage">⏮</button>
+        <button type="button" class="pager-btn" id="btnPrevTurn">‹</button>
+        <span id="turnPagerLabel">1 / 1</span>
+        <button type="button" class="pager-btn" id="btnNextTurn">›</button>
+        <button type="button" class="pager-btn" id="btnNextPage">⏭</button>
+      </div>
+      <form class="input-form" id="chatForm">
+        <input type="text" id="msgInput" class="msg-input" placeholder="输入消息..." autocomplete="off" />
+        <button type="submit" class="send-circle" aria-label="發送">➤</button>
+      </form>
+    </footer>
+  </div>
+
+  <div class="modal-backdrop" id="modesModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <span class="modal-title">🎭 SKZ 全系列劇本 & 死對頭支線</span>
+        <button type="button" class="close-x" data-close="modesModal">✕</button>
+      </div>
+      <div id="modesList"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <span class="modal-title">⚙️ 角色與模式設定</span>
+        <button type="button" class="close-x" data-close="settingsModal">✕</button>
+      </div>
+      <div class="field">
+        <label>遊玩模式</label>
+        <select id="modeSelect">
+          <option value="custom">自訂主角 × 單一成員</option>
+          <option value="cp">成員 × 成員 CP 模式</option>
+          <option value="ot8">全團 8 人同時入劇情（OT8修羅場）</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>你的角色名稱（CP 模式下可改為另一位成員）</label>
+        <input type="text" id="playerNameInput" value="亦甯" />
+      </div>
+      <div class="field">
+        <label>攻略對象／焦點成員</label>
+        <select id="targetSelect"></select>
+      </div>
+      <button type="button" class="btn-gold-full" id="btnSaveSettings">儲存並套用</button>
+      <button type="button" class="btn-danger-full" id="btnResetAll">🗑️ 清空對話並重置</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="infoModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <span class="modal-title" id="infoModalTitle">資訊</span>
+        <button type="button" class="close-x" data-close="infoModal">✕</button>
+      </div>
+      <div id="infoModalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      var STORAGE_KEY = 'SKZ_CP_SIM_SAVE_V1';
+
+      var MEMBERS = [
+        { id: 'bangchan', name: '方燦', full: 'Bang Chan (方燦)', bpmBase: 142, trait: '表面照顧全場的大哥，手語卻偷偷打著「別走」', voice: '你明明聽得見對不對……別再裝作不在乎我了。' },
+        { id: 'leeknow', name: '旻浩', full: 'Lee Know (李旻浩)', bpmBase: 148, trait: '嘴硬心軟貓系死對頭，手語克制、聲音卻滿是佔有', voice: '心跳快成這樣還敢說不認識我？再裝一次試試。' },
+        { id: 'changbin', name: '彰彬', full: 'Changbin (徐彰彬)', bpmBase: 146, trait: '外表硬漢其實純情到炸，被拆穿會慌張捏緊衣角', voice: '呀……你什麼時候恢復聽力的？我剛才講的話全聽見了？' },
+        { id: 'hyunjin', name: '鉉辰', full: 'Hyunjin (黃鉉辰)', bpmBase: 154, trait: '氛圍感與眼神拉絲天花板，手語溫柔、低語致命', voice: '看著我，別看其他人——我等這一天等了整整好幾年。' },
+        { id: 'han', name: '知城', full: 'HAN (韓知城)', bpmBase: 158, trait: '平時嘴碎搞笑，一到坦白時刻直接耳根燒紅', voice: '等、等一下，你剛才是不是偷笑了？我心臟快停了。' },
+        { id: 'felix', name: '龍馥', full: 'Felix (李龍馥)', bpmBase: 149, trait: '低音炮配天使手語，指尖擦過就讓人防線崩塌', voice: '手好冰……來，放進我手心裡，別再躲開我了。' },
+        { id: 'seungmin', name: '昇玟', full: 'Seungmin (金昇玟)', bpmBase: 144, trait: '理智腹黑死對頭，嘴上冷靜但眼神早已投降', voice: '你以為你聽不見，我就真的什麼都不敢說嗎？' },
+        { id: 'jeongin', name: '精寅', full: 'I.N (梁精寅)', bpmBase: 165, trait: '表面忙內小狐狸裝鎮定，其實緊張到扣酒杯邊緣', voice: '亦甯姐，我確實很不堅強。今晚能不能別只把我當成那個「可愛的忙內」？' }
+      ];
+      var MODES = [
+        {
+          id: 'cp_sim', tag: 'ID: WLYZ8KBU7AJP · 預設主劇本', title: 'SKZ_CP模拟器（特稿嗑糖版）',
+          sceneTag: '慶功宴角落 · 燈光微醺',
+          opening: '酒杯邊緣被他指尖反覆摩挲，周圍的起鬨聲像隔了一層水。你剛抬眼，他就順勢扣住你的手腕。',
+          observerTip: '這幕根本可以直接剪進特稿封面，連攝影機快門聲都像在幫他們助攻。',
+          pool: ['💘 撩撥：湊近耳邊問他心跳聲', '🫶 牽手：十指緊扣不放開', '👀 反問：那你想讓我把你當成什麼？', '🍞 調侃：你耳朵紅得像熟透的麵包了', '📱 偷拍：把他的破防微表情錄下來', '🥂 碰杯：趁燈暗時換走他的飲料']
+        },
+        {
+          id: 'rival_hearing', tag: '可選支線 · 死對頭', title: '死对头模拟器（手在说照顾，嘴在说欲望）',
+          sceneTag: '安靜走廊 · 聽力賭局',
+          opening: '他明明比誰都清楚你聽得見，卻還是用最克制的手語比劃著「別怕」，低頭壓過來的氣息卻毫不掩飾。',
+          observerTip: '手語在講禮貌，眼神在講犯規，這對死對頭今晚誰也別想全身而退。',
+          pool: ['🔥 诱导：那你想要什么身份？', '✨ 肯定：现在的你很有魅力', '🌙 坦白：承认自己的心动', '🤫 裝聾：故意用手語回他「聽不懂」', '🚪 抵門：門縫裡逼他說出真心話', '🎙️ 拆穿：用他剛才的語氣反問']
+        },
+        {
+          id: 'hell', tag: 'ID: A4YTNXDKLWJV', title: 'SKZ单身即地狱模拟器',
+          sceneTag: '海島營火晚會 · 天堂島倒數',
+          opening: '海風吹散了白天的試探，所有人的目光都在等最後一輪配對。他站在火光邊緣，只朝你伸出沒拿酒杯的那隻手。',
+          observerTip: '營火一亮，全場默契全沒了，他這是在當眾宣示天堂島名額。',
+          pool: ['🏝️ 邀請：今晚天堂島，我只跟你走', '🍷 碰杯：把酒杯遞到他唇邊', '🔥 修羅場：當眾換走別人給他的飲料', '🌊 踩浪：拉著他走向海邊最深處']
+        },
+        {
+          id: 'sister_in_law', tag: 'ID: 8P3LD58WPKGD', title: 'SKZ嫂子模拟器',
+          sceneTag: '家族聚餐長桌 · 桌面暗號',
+          opening: '飯桌上大家聊得正熱絡，誰也沒注意桌下那記輕輕勾住腳踝的試探。他夾菜的手頓了半秒，耳根悄悄泛紅。',
+          observerTip: '表面上是乖巧後輩，實際上桌下已經演完一整齣偶像劇。',
+          pool: ['🦶 暗號：桌底輕輕勾住他的腳踝', '🤫 掩飾：在隊友面前假裝不熟', '💋 挑釁：趁關燈時偷親他側臉', '🍵 遞水：只給他加了雙倍糖']
+        },
+        {
+          id: 'manager_wife', tag: 'ID: EF5M7UPHXU6J', title: 'SKZ嫂子兼经纪人模拟器',
+          sceneTag: '行程空檔休息室 · 門鎖一聲',
+          opening: '通告表還攤在桌上，他卻把你的行程夾順手壓住，順勢拉上遮光簾，只留走廊縫隙的一點光。',
+          observerTip: '這已經不是對待經紀人的態度了，警報器可以響了。',
+          pool: ['📋 查崗：拉上窗簾不准他看別人', '🧥 蓋毯：把毛毯拉高蓋過兩人', '🔒 鎖門：休息室反鎖後逼近一步', '🎧 提醒：收走他的耳機只聽你說話']
+        },
+        {
+          id: 'transit', tag: 'ID: SKGXSJ9G5WVT', title: 'SKZ换乘恋爱模拟器',
+          sceneTag: '深夜客廳 · 匿名簡訊提示音',
+          opening: '手機螢幕亮起那刻，客廳裡每個人都低頭假裝看別處。他卻比誰都快一步抬起眼，直接鎖定你。',
+          observerTip: '這聲通知音一響，全場呼吸都跟著停拍。',
+          pool: ['📩 匿名：發送只有他懂的舊暗號', '🥂 對峙：當著前任面為他夾菜', '🌧️ 挽留：雨夜走廊堵住他的去路', '💌 選擇：把信封直接放進他口袋']
+        },
+        {
+          id: 'reply1988', tag: 'ID: DEX3Y8GCHWBS', title: 'SKZ请回答1988模拟器',
+          sceneTag: '雙門洞巷口 · 路燈與單車',
+          opening: '巷子盡頭的便利商店剛關燈，他推著單車等你走近，把一邊耳機遞過來時連呼吸都放輕了。',
+          observerTip: '年代濾鏡一開，連一句「走吧」都能讓人記好幾年。',
+          pool: ['🎧 分享：把耳機分他一半', '🏮 等候：路燈下替他留一盞燈', '🍦 坦白：分他最後一口冰棒', '🚲 載人：後座抱緊他的腰']
+        },
+        {
+          id: 'secretary_kim', tag: 'ID: 9VT4VBKMFYTF', title: 'SKZ金秘书模拟器',
+          sceneTag: '加班後的總裁室 · 落地窗前',
+          opening: '辦公室只剩咖啡機的低鳴，他沒有看報表，反而繞過辦公桌停在你面前，語氣比平常低了許多。',
+          observerTip: '加班費先放一邊，現在空氣裡全是拉絲的張力。',
+          pool: ['📄 試探：把辭職信放在他桌上', '👔 靠近：替他整理歪掉的領帶', '💼 反將：問他是不是離不開你', '☕ 靠近：俯身幫他倒咖啡']
+        },
+        {
+          id: 'heirs', tag: 'ID: V9VBEZ6KLV6A', title: 'SKZ继承者们模拟器',
+          sceneTag: '頂樓露台 · 派對喧囂之外',
+          opening: '樓下的音樂震得欄杆微微發麻，他走過來站在你身側，眼神平靜卻帶著不容退讓的固執。',
+          observerTip: '豪門劇標配：越是安靜的對視，越像在掀桌子。',
+          pool: ['👑 追問：王冠與我，你選哪一個？', '🌅 天台：站在欄杆旁等他拉住你', '⚡ 宣示：當眾坐到他身邊', '🗝️ 交出：把門卡塞進他手心']
+        },
+        {
+          id: 'affair', tag: 'ID: YKTHUSTGTLBQ', title: 'SKZ出轨模拟器',
+          sceneTag: '半掩的包廂門 · 禁忌倒數',
+          opening: '門外腳步聲擦身而過，他卻沒有鬆開你的手，反而把你往陰影裡帶了半步，像在賭誰先失控。',
+          observerTip: '心跳不是因為運動，是這場越線根本沒有退路。',
+          pool: ['🚪 門縫：門外有人走過卻不放手', '🕯️ 沉溺：關掉燈只聽彼此呼吸', '🥀 賭局：問他敢不敢承擔後果', '📵 關機：把手機反扣在桌面上']
+        },
+        {
+          id: 'sister_transit', tag: 'ID: 7RMPR7JDF38R', title: 'SKZ嫂子模拟器X换乘恋爱',
+          sceneTag: '拍攝後台 · 鏡頭盲區',
+          opening: '攝影機剛熄燈，他臉上的客套瞬間收斂，走到你面前時連眼神都帶著質問與不甘。',
+          observerTip: '雙重修羅場疊加，觀察員已經準備好記筆記了。',
+          pool: ['🎭 雙面：在鏡頭前裝作陌生人', '🥂 暗算：把紅酒遞給他解圍', '🔥 攤牌：走廊盡頭問他選誰', '💬 密語：只在他耳邊唸出舊綽號']
+        }
+      ];
+      var state = {
+        modeId: 'cp_sim', playMode: 'custom', playerName: '亦甯', targetId: 'jeongin',
+        heart: 10, blush: 5, drama: 0, turns: [], turnIndex: -1,
+        unlockedEvents: [], groupLogs: [], seenChoices: {}
+      };
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {}
+      }
+
+      function loadState() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return false;
+          var parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.turns) || !parsed.turns.length) return false;
+          state = {
+            modeId: MODES.some(function(m) { return m.id === parsed.modeId; }) ? parsed.modeId : 'cp_sim',
+            playMode: ['custom', 'cp', 'ot8'].indexOf(parsed.playMode) !== -1 ? parsed.playMode : 'custom',
+            playerName: typeof parsed.playerName === 'string' && parsed.playerName.trim() ? parsed.playerName.trim() : '亦甯',
+            targetId: MEMBERS.some(function(m) { return m.id === parsed.targetId; }) ? parsed.targetId : 'jeongin',
+            heart: typeof parsed.heart === 'number' ? parsed.heart : 10,
+            blush: typeof parsed.blush === 'number' ? parsed.blush : 5,
+            drama: typeof parsed.drama === 'number' ? parsed.drama : 0,
+            turns: parsed.turns,
+            turnIndex: Math.min(parsed.turns.length - 1, Math.max(0, typeof parsed.turnIndex === 'number' ? parsed.turnIndex : parsed.turns.length - 1)),
+            unlockedEvents: Array.isArray(parsed.unlockedEvents) ? parsed.unlockedEvents : [],
+            groupLogs: Array.isArray(parsed.groupLogs) ? parsed.groupLogs : [],
+            seenChoices: parsed.seenChoices && typeof parsed.seenChoices === 'object' ? parsed.seenChoices : {}
+          };
+          return true;
+        } catch (err) {
+          return false;
+        }
+      }
+
+      function getMember(id) {
+        for (var i = 0; i < MEMBERS.length; i++) if (MEMBERS[i].id === id) return MEMBERS[i];
+        return MEMBERS[7];
+      }
+
+      function getMode() {
+        for (var i = 0; i < MODES.length; i++) if (MODES[i].id === state.modeId) return MODES[i];
+        return MODES[0];
+      }
+
+      function getActorLabel(member) {
+        if (state.playMode === 'cp') {
+          var matched = MEMBERS.filter(function(m) {
+            return m.name === state.playerName || m.full === state.playerName;
+          })[0];
+          if (matched && matched.id !== member.id) return matched.name;
+          var fallback = MEMBERS.filter(function(m) { return m.id !== member.id; })[0];
+          return state.playerName || (fallback ? fallback.name : '成員');
+        }
+        return state.playerName || '亦甯';
+      }
+
+      function escapeHtml(s) {
+        return String(s)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function pickChoices(mode, currentChoices) {
+        var used = Array.isArray(state.seenChoices[mode.id]) ? state.seenChoices[mode.id].slice() : [];
+        var currentSet = Array.isArray(currentChoices) ? currentChoices : [];
+        var candidates = mode.pool.filter(function(c) { return currentSet.indexOf(c) === -1; });
+        if (candidates.length < 3) candidates = mode.pool.slice();
+        var fresh = candidates.filter(function(c) { return used.indexOf(c) === -1; });
+        if (fresh.length < 3) {
+          used = [];
+          fresh = candidates.slice();
+        }
+        var copy = fresh.slice();
+        for (var i = copy.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var tmp = copy[i]; copy[i] = copy[j]; copy[j] = tmp;
+        }
+        var picked = copy.slice(0, 3);
+        state.seenChoices[mode.id] = used.concat(picked);
+        return picked;
+      }
+
+      function initSelects() {
+        document.getElementById('targetSelect').innerHTML = MEMBERS.map(function(m) {
+          return '<option value="' + m.id + '">' + escapeHtml(m.full) + '</option>';
+        }).join('');
+      }
+
+      function renderOT8() {
+        var strip = document.getElementById('ot8Strip');
+        if (state.playMode !== 'ot8') {
+          strip.classList.remove('visible');
+          document.getElementById('btnToggleOT8').classList.remove('active-gold');
+          return;
+        }
+        strip.classList.add('visible');
+        document.getElementById('btnToggleOT8').classList.add('active-gold');
+        strip.innerHTML = MEMBERS.map(function(m) {
+          var active = m.id === state.targetId ? 'active' : '';
+          var bpm = Math.min(198, m.bpmBase + Math.floor(state.heart * 0.25));
+          return '<button type="button" class="ot8-pill ' + active + '" data-mid="' + m.id + '">' + escapeHtml(m.name) + ' ' + bpm + '</button>';
+        }).join('');
+      }
+
+      function renderAll() {
+        var mode = getMode(), member = getMember(state.targetId), actor = getActorLabel(member);
+        var modePrefix = state.playMode === 'cp' ? 'CP模式' : mode.title.split('（')[0];
+        document.getElementById('modeSubtitle').textContent = modePrefix + ' · ' + actor + ' × ' + member.name;
+        document.getElementById('statHeart').textContent = state.heart;
+        document.getElementById('statBlush').textContent = state.blush;
+        document.getElementById('statDrama').textContent = state.drama;
+        document.getElementById('eventCount').textContent = state.unlockedEvents.length;
+        document.getElementById('btnToggleHistory').textContent = '📜 查看對話紀錄 (' + state.turns.length + ')';
+        renderOT8();
+        if (!state.turns.length || state.turnIndex < 0) return;
+        var t = state.turns[state.turnIndex];
+        document.getElementById('turnPagerLabel').textContent = (state.turnIndex + 1) + ' / ' + state.turns.length;
+        var bpm = Math.min(198, member.bpmBase + Math.floor(state.heart * 0.35));
+        document.getElementById('bpmHeader').textContent = '💕 ' + member.name + '的心跳：' + bpm + ' bpm (心动爆表！)';
+        document.getElementById('charHeading').textContent = member.full;
+        document.getElementById('charSub').textContent = t.sub;
+        document.getElementById('quoteBox').textContent = t.quote;
+        var jBox = document.getElementById('jealousyBox');
+        jBox.style.display = t.jealousy ? 'block' : 'none';
+        if (t.jealousy) jBox.textContent = t.jealousy;
+        document.getElementById('goldChoices').innerHTML = t.choices.map(function(c, idx) {
+          return '<button type="button" class="gold-btn" data-choice-idx="' + idx + '">' + escapeHtml(c) + '</button>';
+        }).join('');
+        document.getElementById('observerText').textContent = t.observer;
+        document.getElementById('historyList').innerHTML = state.turns.map(function(item, i) {
+          return '<div class="hist-item hist-user">你：' + escapeHtml(item.userText) + '</div>' +
+            '<div class="hist-item hist-event">事件#' + (i + 1) + '：' + escapeHtml(item.eventTitle) + '</div>' +
+            '<div class="hist-item">' + escapeHtml(item.observer) + '</div>';
+        }).join('');
+      }
+      function buildTurn(userText, isInit, extraEventTitle) {
+        var mode = getMode(), member = getMember(state.targetId), actor = getActorLabel(member);
+        if (!isInit) {
+          state.heart = Math.min(100, state.heart + 10);
+          state.blush = Math.min(100, state.blush + 12);
+          state.drama = Math.min(100, state.drama + (state.playMode === 'ot8' ? 14 : 6));
+        }
+        var quote = isInit
+          ? '【' + mode.sceneTag + '】\n' + mode.opening + '\n' + member.trait + '：\n“' + actor + '，' + member.voice + '”'
+          : '“哎…既然被发现了，那我不装了。”\n他没有躲闪，反而慢慢反手扣住了你的指缝，十指紧紧相扣。' + member.trait + '：\n“' + actor + '，' + member.voice + '”';
+        var sub = state.playMode === 'ot8'
+          ? mode.sceneTag + ' · 全團 8 人同時在場，焦點鎖定在 ' + member.name + ' 身上。'
+          : mode.sceneTag + ' · ' + actor + ' 與 ' + member.name + ' 的距離正在拉近。';
+        var observer = isInit
+          ? mode.observerTip + '（已自動存檔）'
+          : '救命，我也要心跳过速了！' + member.name + '那只手刚才还因为紧张在抠酒杯边缘呢，被你这么突然一握，' + mode.observerTip;
+        var eventTitle = extraEventTitle || (mode.title + ' · ' + userText);
+        if (!isInit && state.unlockedEvents.indexOf(eventTitle) === -1) state.unlockedEvents.push(eventTitle);
+        var jealousy = '';
+        if (state.playMode === 'ot8') {
+          var others = MEMBERS.filter(function(m) { return m.id !== member.id; }).map(function(m) { return m.name; });
+          jealousy = '👥 全團 8 人同場圍觀：\n' + others.slice(0, 4).join('、') + ' 眼神交會；' + others.slice(4).join('、') + ' 也在等你的下一步。';
+        }
+        if (!isInit) state.groupLogs.unshift({ sender: member.name + '（撤回草稿）', text: '你剛才聽見了嗎？我真的忍得好辛苦……' });
+        state.turns.push({ userText: userText, sub: sub, quote: quote, jealousy: jealousy, choices: pickChoices(mode, []), observer: observer, eventTitle: eventTitle });
+        state.turnIndex = state.turns.length - 1;
+        saveState();
+        renderAll();
+      }
+
+      function openInfo(title, html) {
+        document.getElementById('infoModalTitle').textContent = title;
+        document.getElementById('infoModalBody').innerHTML = html;
+        document.getElementById('infoModal').classList.add('open');
+      }
+
+      function bindEvents() {
+        document.getElementById('chatForm').addEventListener('submit', function(e) {
+          e.preventDefault();
+          var inp = document.getElementById('msgInput'), v = inp.value.trim();
+          if (!v) return;
+          inp.value = '';
+          buildTurn(v, false);
+        });
+        document.getElementById('goldChoices').addEventListener('click', function(e) {
+          var btn = e.target.closest('.gold-btn');
+          if (!btn) return;
+          var t = state.turns[state.turnIndex], idx = parseInt(btn.getAttribute('data-choice-idx'), 10);
+          if (t && t.choices[idx]) buildTurn(t.choices[idx], false);
+        });
+        document.getElementById('btnShuffleChoices').addEventListener('click', function() {
+          var t = state.turns[state.turnIndex];
+          if (t) {
+            t.choices = pickChoices(getMode(), t.choices);
+            saveState();
+            renderAll();
+          }
+        });
+        document.getElementById('btnPrevPage').addEventListener('click', function() { if (state.turns.length) { state.turnIndex = 0; saveState(); renderAll(); } });
+        document.getElementById('btnPrevTurn').addEventListener('click', function() { if (state.turnIndex > 0) { state.turnIndex--; saveState(); renderAll(); } });
+        document.getElementById('btnNextTurn').addEventListener('click', function() { if (state.turnIndex < state.turns.length - 1) { state.turnIndex++; saveState(); renderAll(); } });
+        document.getElementById('btnNextPage').addEventListener('click', function() { if (state.turns.length) { state.turnIndex = state.turns.length - 1; saveState(); renderAll(); } });
+        document.getElementById('btnToggleHistory').addEventListener('click', function() { document.getElementById('historyList').classList.toggle('open'); });
+        function openModesModal() {
+          document.getElementById('modesList').innerHTML = MODES.map(function(m) {
+            return '<div class="option-card ' + (m.id === state.modeId ? 'selected' : '') + '" data-mode-id="' + m.id + '"><div class="option-card-title">' + escapeHtml(m.title) + '</div><div class="option-card-sub">' + escapeHtml(m.tag + ' · ' + m.sceneTag) + '</div></div>';
+          }).join('');
+          document.getElementById('modesModal').classList.add('open');
+        }
+        document.getElementById('btnScreenModes').addEventListener('click', openModesModal);
+        document.getElementById('btnOpenModes').addEventListener('click', openModesModal);
+        document.getElementById('modesList').addEventListener('click', function(e) {
+          var card = e.target.closest('.option-card');
+          if (!card) return;
+          state.modeId = card.getAttribute('data-mode-id');
+          state.turns = []; state.turnIndex = -1; state.groupLogs = []; state.heart = 10; state.blush = 5; state.drama = 0;
+          document.getElementById('modesModal').classList.remove('open');
+          buildTurn('開局', true);
+        });
+        document.getElementById('btnToggleOT8').addEventListener('click', function() { state.playMode = state.playMode === 'ot8' ? 'custom' : 'ot8'; buildTurn('全團 8 人同場切換', false); });
+        document.getElementById('ot8Strip').addEventListener('click', function(e) {
+          var pill = e.target.closest('.ot8-pill');
+          if (!pill) return;
+          state.targetId = pill.getAttribute('data-mid');
+          buildTurn('切換焦點至 ' + getMember(state.targetId).name, false);
+        });
+        document.getElementById('btnThirdParty').addEventListener('click', function() {
+          var others = MEMBERS.filter(function(m) { return m.id !== state.targetId; });
+          var intruder = others[Math.floor(Math.random() * others.length)];
+          state.drama = Math.min(100, state.drama + 18);
+          buildTurn(intruder.name + ' 突然推門亂入', false, '修羅場亂入：' + intruder.name + '推門');
+        });
+        document.getElementById('btnOpenEvents').addEventListener('click', function() {
+          openInfo('📖 已解鎖事件', state.unlockedEvents.length ? state.unlockedEvents.map(function(ev, i) { return '<div class="option-card"><div class="option-card-title">#' + (i+1) + ' ' + escapeHtml(ev) + '</div></div>'; }).join('') : '<p style="font-size:13px;color:#b8ad96;">暫時未解鎖事件。</p>');
+        });
+        document.getElementById('btnOpenGroup').addEventListener('click', function() {
+          openInfo('📱 吃瓜群', state.groupLogs.length ? state.groupLogs.map(function(g) { return '<div class="option-card"><div class="option-card-title">' + escapeHtml(g.sender) + '</div><div class="option-card-sub">' + escapeHtml(g.text) + '</div></div>'; }).join('') : '<p style="font-size:13px;color:#b8ad96;">進行一次互動後即可偷窺撤回草稿。</p>');
+        });
+        document.getElementById('btnOpenEnding').addEventListener('click', function() {
+          var m = getMember(state.targetId);
+          var score = state.heart + Math.floor(state.blush * 0.4);
+          var title = state.drama >= 75 ? '🔥 修羅場暴走結局' : (score >= 95 ? '💖 死對頭淪陷 HE' : '🌙 聽力未破功 OE');
+          openInfo('🎬 結局結算', '<div class="option-card selected"><div class="option-card-title">' + title + '</div><div class="option-card-sub">與 ' + escapeHtml(m.full) + ' 的心動值 ' + state.heart + '%、害羞 ' + state.blush + '%、修羅場 ' + state.drama + '%。</div></div>');
+        });
+        document.getElementById('btnOpenSettings').addEventListener('click', function() {
+          document.getElementById('modeSelect').value = state.playMode;
+          document.getElementById('playerNameInput').value = state.playerName;
+          document.getElementById('targetSelect').value = state.targetId;
+          document.getElementById('settingsModal').classList.add('open');
+        });
+        document.getElementById('btnSaveSettings').addEventListener('click', function() {
+          state.playMode = document.getElementById('modeSelect').value;
+          state.playerName = document.getElementById('playerNameInput').value.trim() || '亦甯';
+          state.targetId = document.getElementById('targetSelect').value;
+          document.getElementById('settingsModal').classList.remove('open');
+          saveState();
+          renderAll();
+        });
+        function resetAll() {
+          state.turns = []; state.turnIndex = -1; state.unlockedEvents = []; state.groupLogs = []; state.seenChoices = {};
+          state.heart = 10; state.blush = 5; state.drama = 0;
+          try { localStorage.removeItem(STORAGE_KEY); } catch (err) {}
+          buildTurn('開局', true);
+        }
+        document.getElementById('btnResetAll').addEventListener('click', function() { resetAll(); document.getElementById('settingsModal').classList.remove('open'); });
+        document.getElementById('btnBackReset').addEventListener('click', function() {
+          if (window.confirm('確定要清空目前進度並重新開局嗎？')) resetAll();
+        });
+        document.querySelectorAll('[data-close]').forEach(function(btn) { btn.addEventListener('click', function() { document.getElementById(btn.getAttribute('data-close')).classList.remove('open'); }); });
+        document.querySelectorAll('.modal-backdrop').forEach(function(b) { b.addEventListener('click', function(e) { if (e.target === b) b.classList.remove('open'); }); });
+      }
+
+      initSelects();
+      bindEvents();
+      if (!loadState()) buildTurn('開局', true);
+      else renderAll();
+    })();
+  </script>
+</body>
+</html>
